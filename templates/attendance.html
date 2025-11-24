@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head><title>Attendance</title><link rel="stylesheet" href="/static/css/style.css"></head>
+<body>
+  <h2>Attendance Logs</h2>
+  <table border="1" cellpadding="6">
+    <tr><th>User ID</th><th>Name</th><th>Timestamp</th><th>Status</th><th>Confidence</th></tr>
+    {% for r in logs %}
+      <tr>
+        <td>{{ r.user_id }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ r.timestamp }}</td>
+        <td>{{ r.status }}</td>
+        <td>{{ r.confidence }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+  <a href="/">Back</a>
+</body>
+</html>

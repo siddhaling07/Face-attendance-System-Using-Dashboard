@@ -1,0 +1,11 @@
+flask
+opencv-contrib-python
+mysql-connector-python
+python-dotenv
+numpy
+pillow
+
+facenet-pytorch
+torch  # or torch+cuda if you have GPU
+scikit-learn
+
