@@ -1,10 +1,7 @@
-<<<<<<< HEAD
-# Face Attendance System (Updated Package)
 
-=======
+# Face Attendance System (Updated Package)
 # Face-attendance-System-Using-Dashboard
->>>>>>> c195e33972b63d3818da5c2a52f48b670366db38
-This package contains a full LBPH-based face attendance system with Flask UI and MySQL integration.
+
 
 ## Quick start
 
