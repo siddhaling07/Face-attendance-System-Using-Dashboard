@@ -1,13 +1,86 @@
-<!doctype html>
-<html>
-<head><title>Register</title><link rel="stylesheet" href="/static/css/style.css"></head>
-<body>
-  <h2>Register New User</h2>
-  <form method="post">
-    <label>User ID:</label><input name="user_id" required><br>
-    <label>Name:</label><input name="name" required><br>
-    <button>Register</button>
-  </form>
-  <a href="/">Back</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register User</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dark-theme">
+  <nav class="navbar navbar-dark bg-dark sticky-top border-bottom border-secondary">
+    <div class="container-fluid">
+      <a href="/" class="navbar-brand mb-0 h1">
+        <i class="bi bi-face-mask"></i> Face Attendance
+      </a>
+    </div>
+  </nav>
+
+  <div class="container-fluid min-vh-100 d-flex align-items-center py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
+          <div class="card shadow-lg border-0">
+            <div class="card-body p-5">
+              <h2 class="card-title mb-4 fw-bold">Register New User</h2>
+              <p class="text-muted mb-4">Create a new user account for face recognition</p>
+
+              {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                  {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'info' }} alert-dismissible fade show" role="alert">
+                      {{ message }}
+                      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                  {% endfor %}
+                {% endif %}
+              {% endwith %}
+
+              <form method="post" id="registerForm">
+                <div class="mb-3">
+                  <label for="user_id" class="form-label">User ID</label>
+                  <input type="text" class="form-control form-control-lg" id="user_id" name="user_id" required placeholder="e.g., EMP001">
+                  <small class="text-muted">Unique identifier for the user</small>
+                </div>
+
+                <div class="mb-4">
+                  <label for="name" class="form-label">Full Name</label>
+                  <input type="text" class="form-control form-control-lg" id="name" name="name" required placeholder="e.g., John Doe">
+                  <small class="text-muted">User's full name</small>
+                </div>
+
+                <div class="mb-4">
+                  <div class="card bg-dark border-secondary">
+                    <div class="card-body text-center py-4">
+                      <i class="bi bi-camera" style="font-size: 2rem; color: #6c757d;"></i>
+                      <p class="mt-3 text-muted mb-0">
+                        <strong>Camera will open automatically after registration</strong><br>
+                        <small>Capture 40 face images for training</small>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-grid gap-2 mb-3">
+                  <button type="submit" class="btn btn-primary btn-lg fw-bold">
+                    <i class="bi bi-person-check"></i> Register User
+                  </button>
+                </div>
+
+                <div class="d-grid">
+                  <a href="/" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-arrow-left"></i> Back to Home
+                  </a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

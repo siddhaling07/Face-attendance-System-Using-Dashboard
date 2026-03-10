@@ -7,6 +7,7 @@ if proj_root not in sys.path:
 import cv2
 import os
 import argparse
+import subprocess
 from datetime import datetime
 
 CASCADE_PATH = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
@@ -15,15 +16,27 @@ def ensure_dir(path):
     if not os.path.exists(path):
         os.makedirs(path)
 
-def capture(user_id, name, output_root="data/raw", num_images=50, cam_index=0):
+def capture(user_id, name, output_root="data/raw", num_images=80, cam_index=0):
     label_dir = f"{user_id}_{name.replace(' ', '_')}"
     out_dir = os.path.join(output_root, label_dir)
     ensure_dir(out_dir)
 
     face_cascade = cv2.CascadeClassifier(CASCADE_PATH)
-    cap = cv2.VideoCapture(cam_index)
-    if not cap.isOpened():
-        print("Cannot open camera. Check camera index or drivers.")
+    
+    print("Attempting to open camera...")
+    cap = None
+    for backend in (cv2.CAP_DSHOW, cv2.CAP_MSMF, cv2.CAP_VFW, 0):
+        try:
+            cap = cv2.VideoCapture(cam_index, backend)
+            if cap.isOpened():
+                print(f"Camera opened with backend {backend}")
+                break
+            cap.release()
+        except Exception:
+            pass
+    
+    if not cap or not cap.isOpened():
+        print("ERROR: Cannot open camera. Check camera index or drivers.")
         return
     print("Opening camera... press SPACE to capture an image, ESC or q to quit")
     count = 0
@@ -35,7 +48,9 @@ def capture(user_id, name, output_root="data/raw", num_images=50, cam_index=0):
             break
 
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        faces = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(80,80))
+        clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+        gray = clahe.apply(gray)
+        faces = face_cascade.detectMultiScale(gray, scaleFactor=1.2, minNeighbors=5, minSize=(50,50), maxSize=(500,500))
 
         for (x, y, w, h) in faces:
             cv2.rectangle(frame, (x,y), (x+w, y+h), (0,255,0), 2)
@@ -68,6 +83,14 @@ def capture(user_id, name, output_root="data/raw", num_images=50, cam_index=0):
     cap.release()
     cv2.destroyAllWindows()
     print("Done capture.")
+    
+    print("\nAutomatically training model...")
+    train_script = os.path.join(os.path.dirname(__file__), "train_lbph.py")
+    result = subprocess.run([sys.executable, train_script], cwd=proj_root)
+    if result.returncode == 0:
+        print("✓ Model trained successfully!")
+    else:
+        print("✗ Model training failed!")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Capture face images for a user.")

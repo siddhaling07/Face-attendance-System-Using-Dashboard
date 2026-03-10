@@ -19,8 +19,10 @@ def preprocess(img):
             return None
         if len(img.shape) == 3:
             img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        img = cv2.equalizeHist(img)
+        clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+        img = clahe.apply(img)
         img = cv2.resize(img, (200, 200))
+        img = cv2.GaussianBlur(img, (3, 3), 0)
         return img
     except Exception:
         return None
@@ -89,8 +91,10 @@ def main():
     print("Training LBPH model...")
 
     try:
+        print(f"Training LBPH with {len(set(labels_np))} users and {len(faces_np)} samples...")
         model = cv2.face.LBPHFaceRecognizer_create(radius=1, neighbors=8, grid_x=8, grid_y=8)
         model.train(faces_np, labels_np)
+        print("✓ Model trained successfully")
     except Exception as e:
         print("ERROR during LBPH training:", str(e))
         return
